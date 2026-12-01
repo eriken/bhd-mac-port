@@ -83,6 +83,9 @@ After that, opening BHD Mac Port and clicking Play is all it takes.
   debugging tips.
 - [CLAUDE.md](CLAUDE.md) has the repository layout and the build commands.
 
+This port is for macOS on Apple silicon only. Pull requests that add Windows or Linux
+support will be closed; that's what forks are for.
+
 The port is built on [recomp-toolkit](https://github.com/wraitii/recomp-toolkit) by wraitii,
 used here through a fork with the fixes this game needed
 ([third_party/recomp-toolkit](third_party/recomp-toolkit)).

@@ -1,0 +1,37 @@
+name: Problem report
+description: Something doesn't work when installing, building or playing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **never post game files or links to them**; such issues are closed.
+        This is a macOS project for Apple silicon only.
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 26.1, MacBook Air M2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BHD Mac Port version
+      placeholder: v0.2.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did and what happened
+      description: A screenshot of the launcher or the game helps.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        For install or build problems, attach `last-install.log` or `last-build.log`
+        (click **Show game folder** in the launcher). Drag the file into this box.
