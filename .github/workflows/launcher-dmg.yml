@@ -1,0 +1,97 @@
+# Builds the downloadable launcher DMG with launcher/package.py.
+#
+# Runs by hand (Actions tab > Launcher DMG > Run workflow) or when a tag like
+# v1.0.0 is pushed. A tag run also makes a GitHub release with the DMG and the
+# note in .github/release-notes/<tag>.md (commit it before pushing the tag).
+#
+# Signing is optional. Without these repository secrets the app is signed ad
+# hoc (fine for testing; Gatekeeper warns on other Macs):
+#   MACOS_CERTIFICATE           the Developer ID Application .p12, base64
+#   MACOS_CERTIFICATE_PASSWORD  its export password
+# Notarization also needs an App Store Connect API key (skipped when missing):
+#   NOTARY_KEY                  the AuthKey_XXXX.p8 file's contents
+#   NOTARY_KEY_ID               its Key ID
+#   NOTARY_ISSUER_ID            the Issuer ID shown above the keys list
+name: Launcher DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      CERT: ${{ secrets.MACOS_CERTIFICATE }}
+      CERT_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+      NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+      NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then v=${GITHUB_REF_NAME#v}; else v=0.0-${GITHUB_SHA::7}; fi
+          echo "DFBHD_VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Import the signing certificate
+        if: env.CERT != ''
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(uuidgen)
+          echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"\(Developer ID Application:.*\)"/\1/p' | head -1)
+          [[ -n "$IDENTITY" ]] || { echo "no Developer ID Application identity in the certificate"; exit 1; }
+          echo "IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+
+      - name: Notary credentials
+        if: env.CERT != '' && env.NOTARY_KEY != ''
+        run: |
+          printf '%s\n' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool store-credentials bhd-notary --key "$RUNNER_TEMP/notary.p8" \
+            --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" \
+            --keychain "$RUNNER_TEMP/signing.keychain-db"
+          rm "$RUNNER_TEMP/notary.p8"
+          echo "NOTARIZE=--notarize bhd-notary" >> "$GITHUB_ENV"
+          echo "DFBHD_KEYCHAIN=$RUNNER_TEMP/signing.keychain-db" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: |
+          python3 launcher/package.py --sign "${IDENTITY:--}" $NOTARIZE
+          mv "launcher/build/BHD Mac Port.dmg" "launcher/build/BHD-Mac-Port-$DFBHD_VERSION.dmg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BHD-Mac-Port-${{ env.DFBHD_VERSION }}
+          path: launcher/build/BHD-Mac-Port-*.dmg
+          retention-days: 14
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The note comes from .github/release-notes/<tag>.md. Without one the
+          # release starts with an empty note to fill in on GitHub.
+          notes=.github/release-notes/$GITHUB_REF_NAME.md
+          [[ -f "$notes" ]] || notes=/dev/null
+          gh release create "$GITHUB_REF_NAME" launcher/build/BHD-Mac-Port-*.dmg --title "$GITHUB_REF_NAME" --notes-file "$notes"
+
+      - name: Remove the keychain
+        if: always() && env.CERT != ''
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

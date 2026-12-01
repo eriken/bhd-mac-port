@@ -1,0 +1,12 @@
+# Private game files and outputs: never commit
+install/
+install-raw/
+game/build/
+game/analysis/
+.venv/
+.DS_Store
+iso_contents/
+install.old-*/
+launcher/.build/
+launcher/build/
+__pycache__/

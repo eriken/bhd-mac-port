@@ -1,0 +1,34 @@
+# Skip the intro movies, open Single Player, pick Marka Breakdown in the
+# campaign list (v1.5 selects no mission by default), OK, then New Mission on
+# the loadout screen. Coordinates are window points with Resolution at
+# Enhanced 2x (1468x950 here).
+wait 3000
+key ESCAPE down
+wait 100
+key ESCAPE up
+wait 3000
+key ESCAPE down
+wait 100
+key ESCAPE up
+wait 3000
+key ESCAPE down
+wait 100
+key ESCAPE up
+wait 3000
+key ESCAPE down
+wait 100
+key ESCAPE up
+wait 3000
+key ESCAPE down
+wait 100
+wait 8000
+click left 252 222
+wait 4000
+click left 180 310
+wait 1500
+click left 1358 910
+wait 4000
+click left 734 815
+wait 50000
+click left 734 916
+wait 600000

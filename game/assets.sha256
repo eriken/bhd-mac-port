@@ -1,0 +1,13 @@
+# SHA-256 of the game files the port reads, from the US v1.5.0.5 CD
+# (Program_Executable_Files in DFBHD/data1.hdr, plus DFBHD/CC.BIN on the disc).
+# Checked by scripts/launcher.py. Movies are left out on purpose.
+28c86d6bb34ec2968250f494765ea578b1d4773f049a7a42e9ee83c5cddc9a8e  dfbhd.exe
+072a64584f0ad137d40087c7ab4766103f13c364b836ff8a8fcf950a3c9f7c5d  resource.pff
+6245589769512e4edde80edc8219eee264880b8dbf73132bd672ab016d979413  localres.pff
+a5219f773fe30b87b541ec3f6eceaac996eded732614afc757ec7638fd51bd09  med.pff
+feaaa6bf406fd58599b22a8d8ab7fdbd9ed2b4cb3cfb787f85313d464fa8a623  gamemus.sbf
+1ca9243185757486f0acdd4887fa4fdb504737a962fb50ca5c12a44b61666b9c  menumus.sbf
+b95f118872adee43b0cb93f83f7405de425f3eb9d390e8e9c3b7d6abedb44adf  CC.BIN
+1c01c55f0597f56b0a6a0a0b312d053b5496a3cb85ba0fb8125e7528ef78070b  Startup.htm
+d9bf8f5e5cf890167407e3cc8d6ed6ecb4e6bede2feb12e0478226d5bff2d2e3  EARLYERR.TXT
+f74cdc9359a8eb7bc32b7ff2b360c8544ae668dbc31bbdf654abb769dfd8b919  dfbhd/CC.BIN

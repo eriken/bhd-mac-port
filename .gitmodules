@@ -1,0 +1,4 @@
+[submodule "third_party/recomp-toolkit"]
+	path = third_party/recomp-toolkit
+	url = https://github.com/eriken/recomp-toolkit
+	branch = bhd-port

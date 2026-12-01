@@ -1,0 +1,68 @@
+# Delta Force: Black Hawk Down, US CD with patch 1.5.0.5 (VERSION.TXT V1.5.0.11, dfbhd.exe linked 2004-01-14).
+# Scaffolded from games/ghost-recon/game.toml; addresses beyond the PE header are TODO
+# until a code map exists.
+
+[game]
+id = "dfbhd"
+name = "Delta Force: Black Hawk Down"
+app_name = "DFBHDRecomp"
+# Settings and saves live beside the launcher's data:
+# ~/Library/Application Support/BHD Mac Port/Saves
+profile_name = "BHD Mac Port/Saves"
+bundle_id = "dev.recompkit.dfbhd"
+executable = "dfbhd.exe"
+sha256 = "28c86d6bb34ec2968250f494765ea578b1d4773f049a7a42e9ee83c5cddc9a8e"
+image_base = 0x00400000
+host_arena_base = 0
+entry_point = 0x005c4f8b
+guest_root = 'C:\NovaLogic\Delta Force Black Hawk Down'
+store_hooks = false
+call_hooks = false
+
+[audio]
+midi = false
+
+[media]
+# The retail CD's volume label. The game's CD check (FUN_004699d0) is
+# answered by native/disc.cpp; the drive letter comes from assets.cd, and the
+# game reads <drive>\dfbhd\CC.BIN.
+disc_label = "DFBHD"
+# No FFmpeg: the port plays no movies (native/disc.cpp skips the intro and
+# ending, and the launcher installs none) and native/mixer.cpp does the sound.
+# Saves compiling FFmpeg on the first build.
+video = false
+
+[setup]
+supported_version = "US CD V1.5.0.5"
+source_notes = "Use the launcher app (launcher/, or scripts/launcher.py install) on the US v1.5.0.5 CD image; it extracts and checks the game files. Movies are not needed."
+
+[translate]
+code_map = "metadata"
+native = { header = "native/dfbhd_native.h", sources = ["native/mixer.cpp", "native/sound_timer.cpp", "native/video_options.cpp", "native/controls.cpp", "native/player.cpp", "native/disc.cpp"] }
+
+[analysis]
+method_catalog = "../third_party/recomp-toolkit/dx/metadata/com-methods.json"
+effect_catalog = "../third_party/recomp-toolkit/dx/metadata/method-effects.json"
+families = ["d3d8.dll!*::*"]
+
+[render]
+d3d8_wgpu = true
+
+[input]
+relative_mouse_capture = true
+capture_window_mouse = true
+keyboard_names = "system"
+mouse_sensitivity = 100
+mouse_acceleration = false
+
+[settings]
+rows = ["window", "performance_overlay", "controls"]
+window_mode = "windowed"
+performance_overlay = "off"
+# The Video options pick the window size (native/video_options.cpp), so the
+# window is the mode's size instead of filling the screen.
+window_at_mode_size = true
+
+[controls]
+default_layout = "hidden"
+mobile_control = "mobile-only"

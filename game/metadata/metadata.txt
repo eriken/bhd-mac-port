@@ -1,0 +1,9 @@
+format=recomp-code-map-v3
+status=complete
+program=dfbhd.exe
+executable_sha256=28c86d6bb34ec2968250f494765ea578b1d4773f049a7a42e9ee83c5cddc9a8e
+language=x86:LE:32:default
+image_base=00400000
+functions=6775
+instructions=612364
+instruction_bytes=1863516
