@@ -33,7 +33,7 @@ jobs:
       NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
       NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
@@ -75,7 +75,7 @@ jobs:
           python3 launcher/package.py --sign "${IDENTITY:--}" $NOTARIZE
           mv "launcher/build/BHD Mac Port.dmg" "launcher/build/BHD-Mac-Port-$DFBHD_VERSION.dmg"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: BHD-Mac-Port-${{ env.DFBHD_VERSION }}
           path: launcher/build/BHD-Mac-Port-*.dmg
