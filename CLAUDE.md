@@ -5,10 +5,10 @@ Static recompilation of Erik's own copy of Delta Force: Black Hawk Down (2003,
 [wraitii/recomp-toolkit](https://github.com/wraitii/recomp-toolkit).
 Full history, findings and debugging tips: [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
 
-## Status (2026-11-27)
+## Status (2026-12-01)
 
 - **Game version: v1.5.0.5** (US CD with the patch built in; `VERSION.TXT` says V1.5.0.11).
-  Branch `v1505` moved the port from V1.2.2.4; see PORTING-NOTES.md "Moving to v1.5.0.5".
+  The port moved from V1.2.2.4 on 2026-11-27; see PORTING-NOTES.md "Moving to v1.5.0.5".
 - The game translates (8,289 functions, 1 trapped: a jump table taken for code, never run), plays the intro, reaches the menu with
   music, and **plays the first mission** (Marka Breakdown) start to finish (a scripted run
   idles at the gun until "Game Over"), no special flags needed. Terrain, vehicles,

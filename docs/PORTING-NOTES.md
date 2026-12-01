@@ -12,7 +12,7 @@ Short overview and commands are in [../CLAUDE.md](../CLAUDE.md).
 - Imports: D3D8, DSOUND (ordinal 11), DINPUT8, binkw32, DPLAYX/WSOCK32 (multiplayer),
   plus NovaLogic's `IBrowse.dll` and `APIClient.dll` (online play).
 - Until 2026-11-27 the port used the English CD V1.2.2.4 (sha256 `945f48c9…cbb22`,
-  linked 2003-05-02); that build lives on `main` before the merge of `v1505`.
+  linked 2003-05-02); that build is in the old private history, which is gone since 2026-12-01.
 
 ## Moving to v1.5.0.5 (2026-11-27)
 
