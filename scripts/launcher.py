@@ -88,6 +88,10 @@ SECTOR_RAW, SECTOR = 2352, 2048
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
 # Files written by the installer, not taken from the cabinets.
 DISC_LETTER = b"D:"
+# Every line of the last install or build, unfiltered (Details shows a short
+# version). Opened by main() for those commands.
+LOG_DIR = ROOT if BUNDLED else GAME / "analysis"
+LOG_FILE = None
 
 
 class Failure(Exception):
@@ -113,6 +117,26 @@ def ok(name):
 
 def log(text):
     print(text, flush=True)
+    to_file(text)
+
+
+def to_file(text):
+    if LOG_FILE:
+        LOG_FILE.write(text + "\n")
+        LOG_FILE.flush()
+
+
+# Tool output Details leaves out (it stays in the log file): build progress,
+# which the progress line already shows, CMake's setup chatter, and the help
+# text under a compiler warning (its first line is shown).
+NOISE = re.compile(r"\[\d+/\d+\] |\s*(Compiling|Downloading|Downloaded|Collecting|Using cached"
+                   r"|Requirement already satisfied|Fresh) |-- |\s*(\||-->|= |help:|note:|\d+\s*[|+-])|\s*$")
+WORTH_SHOWING = re.compile(r"(warning|error)\b|^(built |Successfully installed"
+                           r"|\s*Finished |\s*\d+ functions, )", re.IGNORECASE)
+
+
+def shown_in_details(line):
+    return not NOISE.match(line) and bool(WORTH_SHOWING.search(line))
 
 
 def detail(text):
@@ -150,18 +174,20 @@ def run(cmd, cwd=None, quiet=False, details=False):
     shown = None
     for line in proc.stdout:
         line = line.rstrip("\n")
-        tail = (tail + [line])[-20:]
-        if not quiet:
-            log(line)
+        tail = (tail + [line])[-40:]
+        to_file(line)
+        if not quiet and shown_in_details(line):
+            print(line, flush=True)
         if details:
             text = tool_detail(line)
             if text and text != shown:
                 detail(text)
                 shown = text
     if proc.wait() != 0:
-        if quiet:
-            for line in tail:
-                log(line)
+        # The end of the output says what went wrong: show it whole.
+        print("--- last lines of output ---", flush=True)
+        for line in tail:
+            print(line, flush=True)
         raise Failure(f"{Path(str(cmd[0])).name} failed (exit {proc.returncode})")
 
 
@@ -635,10 +661,17 @@ def main():
     sub.add_parser("cleanup", help="delete the build files once the game is in the launcher")
     sub.add_parser("remove", help="delete the game files and build files; saves stay")
     args = parser.parse_args()
+    global LOG_FILE
+    if args.command in ("install", "build"):
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        path = LOG_DIR / f"last-{args.command}.log"
+        LOG_FILE = path.open("w")
+        print(f"Full output: {path}", flush=True)
     try:
         {"status": cmd_status, "install": cmd_install, "build": cmd_build,
          "cleanup": cmd_cleanup, "remove": cmd_remove}[args.command](args)
     except Failure as e:
+        to_file(f"failed: {e}")
         print(f"@fail {e}", flush=True)
         sys.exit(1)
     except Exception as e:  # a bug or a vanished file: say what, not a traceback

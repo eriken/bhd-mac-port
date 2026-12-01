@@ -95,6 +95,9 @@ Short overview and commands are in [../CLAUDE.md](../CLAUDE.md).
 - Progress: launcher.py prints `@detail` lines (pip downloads, Cargo crates, "Compiling N
   of M" from Ninja) shown under the running step; the card says "Getting ready…" between
   steps, and Build and Play show they wait while the game files are installed.
+- Logs: install and build write every line to `last-install.log` / `last-build.log` in the
+  data folder (`game/analysis/` in a checkout). Details shows only commands, warnings,
+  errors and results (`shown_in_details`), plus the last 40 lines when a tool fails.
 - `DFBHD_PACKAGE_OUT` packages somewhere else. Never repackage into `launcher/build/`
   while Erik's launcher runs a build there: it deletes the files the build reads.
 - `launcher/package.py [--sign "Developer ID Application: …"] [--notarize PROFILE]` makes
